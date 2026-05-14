@@ -19,14 +19,12 @@ docker compose up -d
 
 7. Buat dashboard baru (Klik **Dashboards** > **New** > **New Dashboard**) dan beri judul "**Gurren Lagann Vitals**".
 
-8. 
-**Panel 1 (CPU / Spiral Power)**: Tambahkan panel baru, pilih Data Source Prometheus, dan gunakan query PromQL untuk memantau beban CPU.
+8. Tambahkan panel baru berjudul **Spiral Power (CPU)**, pilih Data Source Prometheus, dan gunakan query PromQL untuk memantau beban CPU.
 ```
 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100)
 ```
 
-9. 
-**Panel 2 (Memory / Core Integrity)**: Tambahkan panel kedua, gunakan query PromQL untuk mengecek ketersediaan Memory.
+9. Tambahkan panel kedua berjudul **Core Integrity (Memory)**, gunakan query PromQL untuk mengecek ketersediaan Memory.
 ```
 node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100
 ```
