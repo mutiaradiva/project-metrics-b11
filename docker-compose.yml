@@ -1,0 +1,45 @@
+version: '3.8'
+
+networks:
+  dai-gurren-network: # Membuat network agar semua service dapat saling berkomunikasi
+    driver: bridge
+
+volumes:
+  prometheus_data: # Volume agar data Prometheus persisten dan tidak hilang
+  grafana_data: # Volume agar konfigurasi dashboard Grafana tidak hilang
+
+services:
+  node-exporter:
+    image: prom/node-exporter:latest # Menggunakan image Node Exporter terbaru
+    container_name: node-exporter
+    networks:
+      - dai-gurren-network # Service berada dalam network yang sama
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest # Menggunakan image Prometheus terbaru
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus # Menggunakan volume prometheus_data
+    ports:
+      - "9090:9090" # Mengekspos port 9090
+    networks:
+      - dai-gurren-network # Service berada dalam network yang sama
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest # Menggunakan image Grafana terbaru
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=simon # Menentukan username login Grafana
+      - GF_SECURITY_ADMIN_PASSWORD=gigadrillbreaker # Menentukan password login Grafana
+    volumes:
+      - grafana_data:/var/lib/grafana # Menggunakan volume grafana_data
+    ports:
+      - "3000:3000" # Mengekspos port 3000
+    networks:
+      - dai-gurren-network # Service berada dalam network yang sama
+    depends_on:
+      - prometheus
+    restart: unless-stopped
